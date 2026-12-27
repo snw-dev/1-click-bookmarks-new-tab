@@ -10,7 +10,7 @@ assert.equal(packageJson.version, manifest.version, "Package/manifest versions m
 const scripts = [
   ...RUNTIME_FILES.filter((path) => path.endsWith(".js")),
   ...readdirSync(join(ROOT, "scripts")).filter((name) => name.endsWith(".mjs")).map((name) => `scripts/${name}`),
-  ...readdirSync(join(ROOT, "tests")).filter((name) => name.endsWith(".cjs")).map((name) => `tests/${name}`),
+  ...(existsSync(join(ROOT, "tests")) ? readdirSync(join(ROOT, "tests")) : []).filter((name) => name.endsWith(".cjs")).map((name) => `tests/${name}`),
   // Optional: only checked where present.
   ...["tests/e2e/extension.e2e.mjs"].filter((path) => existsSync(join(ROOT, path))),
 ];

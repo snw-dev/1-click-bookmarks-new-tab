@@ -83,7 +83,6 @@ Needs Node.js.
 ```
 npm install
 npm run check   # syntax, manifest, rules and package checks
-npm test        # unit tests, no browser needed
 npm run build   # writes the extension to dist/extension
 ```
 
