@@ -1,0 +1,295 @@
+/**
+ * 1-Click Bookmarks in New Tab: popup styles.
+ *
+ * Colours come from the extension icon: folder blue for the surface, ribbon
+ * orange only for "the new tab" and the controls that affect it.
+ * Follows the system light/dark theme. Fixed 320px width.
+ */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --surface:    light-dark(#f4f8fd, #0e1a2b);
+  --panel:      light-dark(#ffffff, #16263c);
+  --line:       light-dark(#d5e2f0, #263b56);
+  --text:       light-dark(#10243c, #eaf2fc);
+  --text-soft:  light-dark(#4c6480, #a3b8d1);
+  --track:      light-dark(#a9bacd, #41566f);
+  --ribbon:     #ff8a1f;
+  --ribbon-ink: light-dark(#a84a00, #ffb064);
+  --alert:      light-dark(#b3261e, #ff9a8f);
+  --focus-ring: light-dark(#0b62c4, #7cc4ff);
+
+  --ease: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --slow: 320ms;
+  --fast: 160ms;
+}
+
+body {
+  width: 320px;
+  font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* ── Hero and live tab preview ─────────────────────────────────────────────── */
+.hero {
+  padding: 16px 16px 0;
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(120, 220, 255, 0.55), transparent 60%),
+    linear-gradient(160deg, #1b7fe6, #0a4fae);
+  transition: filter var(--slow);
+}
+
+.hero__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.hero__icon {
+  filter: drop-shadow(0 3px 5px rgba(0, 25, 70, 0.4));
+}
+
+.hero__title {
+  font: 600 19px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.preview__strip {
+  position: relative;
+  height: 28px;
+}
+
+.tab {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 66px;
+  height: 24px;
+  padding: 10px 12px 0;
+  border-radius: 8px 8px 0 0;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(calc(var(--slot) * 74px));
+  transition: transform var(--slow) var(--ease), background var(--fast),
+    height var(--fast), opacity var(--fast);
+}
+
+.tab i,
+.preview__page i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tab--current { --slot: 0; }
+.tab--second  { --slot: 1; }
+.tab--third   { --slot: 2; }
+.tab--new     { --slot: 3; background: var(--ribbon); }
+.tab--new i   { background: #fff; }
+
+[data-position="right"] .tab--new    { --slot: 1; }
+[data-position="right"] .tab--second { --slot: 2; }
+[data-position="right"] .tab--third  { --slot: 3; }
+
+/* The focused tab stands taller and shares its colour with the page below. */
+[data-focus="true"] .tab--new,
+[data-focus="false"] .tab--current,
+[data-enabled="false"] .tab--current {
+  height: 28px;
+}
+
+[data-focus="false"] .tab--current,
+[data-enabled="false"] .tab--current {
+  background: #fff;
+}
+
+[data-focus="false"] .tab--current i,
+[data-enabled="false"] .tab--current i {
+  background: #8fb0d6;
+}
+
+[data-enabled="false"] .tab--new {
+  opacity: 0;
+  transform: translateX(calc(var(--slot) * 74px)) translateY(100%);
+}
+
+.preview__strip { overflow: hidden; }
+
+.preview__page {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  transition: background var(--fast);
+}
+
+.preview__page i { width: 96px; background: #c3d5ea; }
+.preview__page i + i { width: 48px; }
+
+[data-enabled="true"][data-focus="true"] .preview__page { background: var(--ribbon); }
+[data-enabled="true"][data-focus="true"] .preview__page i { background: rgba(255, 255, 255, 0.75); }
+
+[data-enabled="false"] .hero { filter: saturate(0.3) brightness(0.85); }
+
+/* ── Main toggle ───────────────────────────────────────────────────────────── */
+.main { padding: 16px; }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.power__status { font-size: 15px; font-weight: 600; }
+.power__status--off { color: var(--alert); }
+.power__status--busy { color: var(--ribbon-ink); }
+
+.power__button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color var(--fast), background var(--fast);
+}
+
+.power__button:hover { border-color: var(--ribbon); }
+.power__button:disabled { opacity: 0.6; cursor: progress; }
+
+[data-enabled="false"] .power__button {
+  border-color: transparent;
+  color: #2b1500;
+  background: var(--ribbon);
+}
+
+/* ── Switch ────────────────────────────────────────────────────────────────── */
+.switch {
+  --w: 48px;
+  --h: 28px;
+  position: relative;
+  flex-shrink: 0;
+  width: var(--w);
+  height: var(--h);
+  cursor: pointer;
+}
+
+.switch--small { --w: 38px; --h: 22px; }
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+}
+
+.switch__slider {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--h);
+  background: var(--track);
+  transition: background var(--fast);
+}
+
+.switch__slider::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(var(--h) - 6px);
+  height: calc(var(--h) - 6px);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 20, 50, 0.35);
+  transition: transform var(--slow) var(--ease);
+}
+
+.switch input:checked + .switch__slider { background: var(--ribbon); }
+.switch input:checked + .switch__slider::before {
+  transform: translateX(calc(var(--w) - var(--h)));
+}
+
+.power__button:focus-visible,
+.switch input:focus-visible + .switch__slider,
+.segment input:focus-visible + span {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Settings ──────────────────────────────────────────────────────────────── */
+.settings {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  transition: opacity var(--fast);
+}
+
+.settings--disabled { opacity: 0.45; pointer-events: none; }
+
+.row__label { font-weight: 600; }
+
+.position { margin-top: 14px; border: 0; }
+.position legend { margin-bottom: 6px; }
+
+.segments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.segment { position: relative; cursor: pointer; }
+.segment input { position: absolute; opacity: 0; inset: 0; cursor: inherit; }
+
+.segment span {
+  display: block;
+  padding: 6px 4px;
+  border-radius: 7px;
+  text-align: center;
+  color: var(--text-soft);
+  transition: background var(--fast), color var(--fast);
+}
+
+.segment:hover span { color: var(--text); }
+
+.segment input:checked + span {
+  font-weight: 600;
+  color: #fff;
+  background: #1467c8;
+}
+
+/* ── Note ──────────────────────────────────────────────────────────────────── */
+.note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.note code { font: 11px Consolas, monospace; color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

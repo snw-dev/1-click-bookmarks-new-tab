@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Opened once, on first install (js/worker/lifecycle.js). -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Click Bookmarks is on</title>
+  <link rel="icon" href="icons/icon-32.png" />
+  <link rel="stylesheet" href="css/welcome.css" />
+</head>
+<body>
+  <main>
+    <img src="icons/icon-128.png" width="72" height="72" alt="" />
+    <h1>1-Click Bookmarks is on</h1>
+    <p>Click any bookmark and it opens in a new tab. The page you were on stays put.</p>
+
+    <section class="warning" aria-labelledby="before">
+      <h2 id="before">Before you turn it off or remove it</h2>
+      <p>
+        To do this, it adds <code>?__bm_newtab=1</code> to the address of every
+        web bookmark. Take that back out first:
+      </p>
+      <ol>
+        <li>Click the 1-Click Bookmarks icon in the toolbar. It may be under the puzzle piece.</li>
+        <li>Choose <strong>Pause and restore bookmarks</strong>.</li>
+        <li>Wait for “Extension is paused”. Now you can turn it off or remove it.</li>
+      </ol>
+      <p>
+        If you use the browser's own off switch or Remove button first, the extra
+        text stays on your bookmarks.
+      </p>
+    </section>
+
+    <p class="small">
+      Bookmarks that sync to a phone or another computer carry the extra text there too.
+      They still open, but the website sees it. The same goes for private windows, unless
+      you allow the extension to run in them.
+    </p>
+  </main>
+</body>
+</html>

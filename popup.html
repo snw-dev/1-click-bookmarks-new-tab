@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+  1-Click Bookmarks in New Tab: popup shown from the toolbar icon.
+  The tab strip at the top is a live preview of the settings below it. It is
+  driven by data attributes on <body>, set in js/popup.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1-Click Bookmarks in New Tab</title>
+  <link rel="stylesheet" href="css/popup.css" />
+</head>
+<body data-enabled="true" data-focus="true" data-position="end">
+  <header class="hero">
+    <div class="hero__brand">
+      <img class="hero__icon" src="icons/icon-128.png" width="40" height="40" alt="" />
+      <h1 class="hero__title">1-Click Bookmarks</h1>
+    </div>
+
+    <!-- Live preview: decorative, the controls below say the same thing -->
+    <div class="preview" aria-hidden="true">
+      <div class="preview__strip">
+        <span class="tab tab--current"><i></i></span>
+        <span class="tab tab--second"><i></i></span>
+        <span class="tab tab--third"><i></i></span>
+        <span class="tab tab--new"><i></i></span>
+      </div>
+      <div class="preview__page"><i></i><i></i></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="power" aria-label="Turn on or pause">
+      <p class="power__status" id="status-text" role="status">Bookmarks open in a new tab</p>
+      <button class="power__button" id="power-button" type="button">Pause and restore bookmarks</button>
+    </section>
+
+    <section class="settings" id="settings-section" aria-label="Settings">
+      <div class="row">
+        <span class="row__label" id="focus-label">Focus new tab</span>
+        <label class="switch switch--small" for="focus-toggle">
+          <input type="checkbox" id="focus-toggle" role="switch"
+                 aria-labelledby="focus-label" checked />
+          <span class="switch__slider" aria-hidden="true"></span>
+        </label>
+      </div>
+
+      <fieldset class="position">
+        <legend class="row__label">New tab position</legend>
+        <div class="segments">
+          <label class="segment">
+            <input type="radio" name="position" value="right" />
+            <span>Next to current</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="position" value="end" checked />
+            <span>End of tab bar</span>
+          </label>
+        </div>
+      </fieldset>
+    </section>
+
+    <p class="note">
+      <strong>Removing it?</strong> Pause here first. The browser's own off switch
+      leaves <code>?__bm_newtab=1</code> on your bookmarks.
+    </p>
+  </main>
+
+  <script src="js/popup.js"></script>
+</body>
+</html>

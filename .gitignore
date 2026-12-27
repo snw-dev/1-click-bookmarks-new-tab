@@ -1,0 +1,12 @@
+node_modules/
+dist/
+_metadata/
+*.crx
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+.env
+.env.*
+.DS_Store

@@ -1,0 +1,40 @@
+/* First-run page. Same blue and orange as the popup. */
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#10243c, #eaf2fc);
+  --soft: light-dark(#4c6480, #a3b8d1);
+  --panel: light-dark(#ffffff, #16263c);
+}
+
+* { margin: 0; box-sizing: border-box; }
+
+body {
+  padding: 56px 24px;
+  font: 16px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: light-dark(#f4f8fd, #0e1a2b);
+}
+
+main { max-width: 600px; margin: 0 auto; }
+
+h1 {
+  margin: 16px 0 8px;
+  font: 600 34px/1.15 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+h2 { font-size: 19px; line-height: 1.3; }
+
+.warning {
+  display: grid;
+  gap: 12px;
+  margin: 32px 0 24px;
+  padding: 24px;
+  border: 2px solid #ff8a1f;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+ol { display: grid; gap: 6px; padding-left: 1.4em; }
+code { font: 14px Consolas, monospace; overflow-wrap: anywhere; }
+.small { font-size: 14px; color: var(--soft); }

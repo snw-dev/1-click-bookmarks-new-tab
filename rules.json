@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/cancel.html"
+      }
+    },
+    "condition": {
+      "regexFilter": "__bm_newtab=1",
+      "resourceTypes": ["main_frame"]
+    }
+  }
+]
