@@ -11,15 +11,18 @@ export const RUNTIME_FILES = [
   "manifest.json",
   "rules.json",
   "cancel.html",
+  "icon.html",
   "popup.html",
   "welcome.html",
   "css/popup.css",
   "css/welcome.css",
   "js/background.js",
+  "js/icon.js",
   "js/popup.js",
   "js/worker/config.js",
   "js/worker/settings.js",
   "js/worker/urls.js",
+  "js/worker/icons.js",
   "js/worker/bookmarks.js",
   "js/worker/navigation.js",
   "js/worker/lifecycle.js",
@@ -48,16 +51,16 @@ export function validateSource(root = ROOT) {
     for (const path of resource.resources) requirePackaged(path);
   }
   const imported = [...entry.matchAll(/"(worker\/[^"\n]+\.js)"/g)].map((match) => `js/${match[1]}`);
-  assert.equal(imported.length, 6, "Expected six synchronously loaded worker scripts");
+  assert.equal(imported.length, 7, "Expected seven synchronously loaded worker scripts");
   for (const path of imported) requirePackaged(path);
-  for (const page of ["popup.html", "welcome.html"]) {
+  for (const page of ["icon.html", "popup.html", "welcome.html"]) {
     for (const match of read(page).matchAll(/(?:src|href)="([^"]+)"/g)) requirePackaged(match[1]);
   }
   assert.equal(manifest.manifest_version, 3);
   assert(!manifest.background.type, "Preserve the classic worker's synchronous imports");
   assert.equal(rules[0].action.redirect.extensionPath, "/cancel.html");
   assert.deepEqual(rules[0].condition.resourceTypes, ["main_frame"]);
-  assert.deepEqual(manifest.web_accessible_resources[0].resources, ["cancel.html"]);
+  assert.deepEqual(manifest.web_accessible_resources[0].resources, ["cancel.html", "icon.html"]);
   assert(!manifest.permissions.some((p) => p.startsWith("downloads") || p === "alarms"));
   assert.doesNotMatch([entry, ...imported.map(read)].join("\n"), /chrome\.(downloads|alarms)\b|empty\.zip/);
   return manifest;

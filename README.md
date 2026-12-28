@@ -71,6 +71,7 @@ bookmarks are never changed.
 | `webNavigation` | Notice when a bookmark is clicked |
 | `declarativeNetRequest` and access to all sites | Stop the current tab changing, whichever site the bookmark is for |
 | `storage` | Remember your settings |
+| `favicon` | Keep site icons on your bookmarks (read from the browser, no website is contacted) |
 
 It has no analytics and sends no data to us. Removing it opens a
 [help page](https://snw.com.au/demos/one-click-bookmarks-removed) on our site.

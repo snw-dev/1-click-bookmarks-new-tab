@@ -24,6 +24,7 @@ importScripts(
   "worker/config.js",
   "worker/settings.js",
   "worker/urls.js",
+  "worker/icons.js",
   "worker/bookmarks.js",
   "worker/navigation.js",
   "worker/lifecycle.js"
