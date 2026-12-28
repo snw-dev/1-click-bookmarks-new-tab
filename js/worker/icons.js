@@ -7,11 +7,16 @@
  * loads each marked address, a tab-only rule redirects it to icon.html, and
  * that page shows the icon already stored for the clean address.
  * No website is contacted. The tab only opens when an icon needs copying.
+ *
+ * Icon lookups fall back to any page on the same host, so a lookup of the
+ * marked address cannot tell whether its own icon is stored. Finished
+ * addresses are therefore remembered in local storage.
  */
 const ICON_RULE_ID = 1;
 const ICON_SOURCE_KEY = "iconSourceUrl";
 const ICONS_CHECKED_KEY = "bookmarkIconsChecked";
 const NO_ICON_URL = "https://no-icon.invalid/";
+const ICONS_COPIED_KEY = "copiedBookmarkIcons";
 const ICON_TIMEOUT_MS = 3000;
 
 /** The tab doing the copying. navigation.js must not treat it as a click. */
@@ -21,10 +26,14 @@ let iconWork = Promise.resolve();
 /** Tabs opened from a bookmark, until their site icon arrives. */
 const iconWatch = new Map();
 
+/** Must match the address js/icon.js builds. */
+function iconUrlFor(pageUrl) {
+  return chrome.runtime.getURL("_favicon/") + `?pageUrl=${encodeURIComponent(pageUrl)}&size=32`;
+}
+
 /** Stored icon for an address as comparable text. Local lookup, no network. */
 async function readIcon(pageUrl) {
-  const query = `?pageUrl=${encodeURIComponent(pageUrl)}&size=32`;
-  const response = await fetch(chrome.runtime.getURL("_favicon/") + query);
+  const response = await fetch(iconUrlFor(pageUrl));
   return new Uint8Array(await response.arrayBuffer()).join();
 }
 
@@ -56,28 +65,59 @@ async function closeIconTab() {
   iconTabId = null;
 }
 
+/** Resolves true once the icon tab shows exactly this icon, false on timeout. */
+function waitForIconShown(iconUrl) {
+  return new Promise((resolve) => {
+    const finish = (shown) => {
+      clearTimeout(timer);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      resolve(shown);
+    };
+    const onUpdated = (tabId, changeInfo) => {
+      if (tabId === iconTabId && changeInfo.favIconUrl === iconUrl) finish(true);
+    };
+    const timer = setTimeout(() => finish(false), ICON_TIMEOUT_MS);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+  });
+}
+
+async function readCopiedIcons() {
+  const stored = await chrome.storage.local.get(ICONS_COPIED_KEY);
+  return new Set(stored?.[ICONS_COPIED_KEY] || []);
+}
+
+/** Paused bookmarks lose their marked address, so copy again when turned on. */
+function forgetCopiedIcons() {
+  iconWork = iconWork
+    .then(() => chrome.storage.local.remove(ICONS_COPIED_KEY))
+    .catch(() => {});
+}
+
 async function copyMissingIcons(markedUrls) {
+  let copied = null;
   try {
+    copied = await readCopiedIcons();
     const noIcon = await readIcon(NO_ICON_URL);
     for (const marked of new Set(markedUrls)) {
       if (!settings.enabled) break;
+      if (copied.has(marked)) continue;
       const cleanUrl = fullyUnmark(marked);
       if (await readIcon(cleanUrl) === noIcon) continue;
-      if (await readIcon(marked) !== noIcon) continue;
 
       if (iconTabId === null) await openIconTab();
       await chrome.storage.session.set({ [ICON_SOURCE_KEY]: cleanUrl });
       // Throws if the user closed the tab, which stops this batch.
+      const shown = waitForIconShown(iconUrlFor(cleanUrl));
       await chrome.tabs.update(iconTabId, { url: marked });
-      const deadline = Date.now() + ICON_TIMEOUT_MS;
-      while (Date.now() < deadline && await readIcon(marked) === noIcon) {
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      }
+      if (await shown) copied.add(marked);
     }
   } catch (err) {
     console.warn("[Bookmarks→NewTab] Could not copy bookmark icons:", err);
   } finally {
     await closeIconTab();
+    if (copied) {
+      await chrome.storage.local.set({ [ICONS_COPIED_KEY]: [...copied] }).catch(() => {});
+    }
   }
 }
 
