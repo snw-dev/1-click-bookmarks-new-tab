@@ -33,6 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const focusToggle     = document.getElementById("focus-toggle");
   const positionRadios  = document.querySelectorAll('input[name="position"]');
   const statusText      = document.getElementById("status-text");
+  const iconsButton     = document.getElementById("icons-button");
+  const iconsStatus     = document.getElementById("icons-status");
   const settingsSection = document.getElementById("settings-section");
 
   /** Last state confirmed by the background; the button switches to the opposite. */
@@ -100,6 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Grey out settings when disabled
     settingsSection.classList.toggle("settings--disabled", !isEnabled);
+    iconsButton.hidden = !isEnabled;
   }
 
   // ─── Event Handlers ──────────────────────────────────────────────────
@@ -155,6 +158,41 @@ document.addEventListener("DOMContentLoaded", () => {
     updateSetting({ position: radio.value });
   }));
 
+  // ─── Missing icons ───────────────────────────────────────────────────
+
+  function iconsMessage(state) {
+    if (state.phase === "finding") {
+      return state.total ? `Asking sites: ${state.done} of ${state.total}` : "Checking your bookmarks…";
+    }
+    if (state.phase === "saving") return "Saving icons. A tab opens, then closes itself.";
+    if (state.phase === "failed") return STATUS.failed;
+    if (state.added + state.missing === 0) return "No icons are missing.";
+    const none = state.missing ? ` No icon found for ${state.missing}.` : "";
+    return `Icons added: ${state.added}.${none}`;
+  }
+
+  /** The run lives in the background, so a reopened popup picks it up again. */
+  async function followIcons(type) {
+    try {
+      let state = await chrome.runtime.sendMessage({ type });
+      while (state && state.phase !== "idle") {
+        const running = state.phase === "finding" || state.phase === "saving";
+        iconsButton.disabled = running;
+        iconsStatus.textContent = iconsMessage(state);
+        if (!running) return;
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        state = await chrome.runtime.sendMessage({ type: "getIconFetch" });
+      }
+    } catch (err) {
+      console.warn("[Popup] Could not get missing icons:", err);
+      iconsStatus.textContent = STATUS.failed;
+    }
+    iconsButton.disabled = false;
+  }
+
+  iconsButton.addEventListener("click", () => followIcons("fetchMissingIcons"));
+
   // ─── Kick off ────────────────────────────────────────────────────────
   initUI();
+  followIcons("getIconFetch");
 });

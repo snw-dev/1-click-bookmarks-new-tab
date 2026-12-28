@@ -1,10 +1,9 @@
-/** Shows the icon stored for the clean address (see js/worker/icons.js). */
+/** Shows the icon chosen by the worker (see js/worker/icons.js). */
 chrome.storage.session.get("iconSourceUrl").then(({ iconSourceUrl }) => {
   if (!iconSourceUrl) return;
   const link = document.createElement("link");
   link.rel = "icon";
-  link.href = chrome.runtime.getURL("_favicon/") +
-    `?pageUrl=${encodeURIComponent(iconSourceUrl)}&size=32`;
+  link.href = iconSourceUrl;
   document.head.append(link);
 });
 

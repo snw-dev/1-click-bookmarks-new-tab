@@ -23,6 +23,7 @@ export const RUNTIME_FILES = [
   "js/worker/settings.js",
   "js/worker/urls.js",
   "js/worker/icons.js",
+  "js/worker/icon-fetch.js",
   "js/worker/bookmarks.js",
   "js/worker/navigation.js",
   "js/worker/lifecycle.js",
@@ -51,7 +52,7 @@ export function validateSource(root = ROOT) {
     for (const path of resource.resources) requirePackaged(path);
   }
   const imported = [...entry.matchAll(/"(worker\/[^"\n]+\.js)"/g)].map((match) => `js/${match[1]}`);
-  assert.equal(imported.length, 7, "Expected seven synchronously loaded worker scripts");
+  assert.equal(imported.length, 8, "Expected eight synchronously loaded worker scripts");
   for (const path of imported) requirePackaged(path);
   for (const page of ["icon.html", "popup.html", "welcome.html"]) {
     for (const match of read(page).matchAll(/(?:src|href)="([^"]+)"/g)) requirePackaged(match[1]);

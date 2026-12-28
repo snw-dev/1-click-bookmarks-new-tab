@@ -26,6 +26,9 @@ Click the toolbar icon to open the popup:
   address and stops the extension working. The button then becomes **Turn on**.
 - **Focus new tab**: switch to the new tab (default), or open it in the background.
 - **New tab position**: end of the tab bar (default), or next to the current tab.
+- **Get missing icons**: asks each bookmarked site that has no icon yet for one.
+  This is the only time the extension contacts those sites itself, and only when
+  you click it. No cookies are sent.
 
 If you removed it without pausing, install it again, pause it, then remove it.
 
@@ -71,7 +74,7 @@ bookmarks are never changed.
 | `webNavigation` | Notice when a bookmark is clicked |
 | `declarativeNetRequest` and access to all sites | Stop the current tab changing, whichever site the bookmark is for |
 | `storage` | Remember your settings |
-| `favicon` | Keep site icons on your bookmarks (read from the browser, no website is contacted) |
+| `favicon` | Keep site icons on your bookmarks (read from the browser) |
 
 It has no analytics and sends no data to us. Removing it opens a
 [help page](https://snw.com.au/demos/one-click-bookmarks-removed) on our site.
