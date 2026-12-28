@@ -6,7 +6,7 @@
  * the final page's icon for the address it came from. So one background tab
  * loads each marked address, a tab-only rule redirects it to icon.html, and
  * that page shows the icon already stored for the clean address.
- * No website is contacted. The tab only opens when an icon needs copying.
+ * No website is contacted here (icon-fetch.js does, on request). The tab only opens when an icon needs copying.
  *
  * Icon lookups fall back to any page on the same host, so a lookup of the
  * marked address cannot tell whether its own icon is stored. Finished
@@ -26,7 +26,7 @@ let iconWork = Promise.resolve();
 /** Tabs opened from a bookmark, until their site icon arrives. */
 const iconWatch = new Map();
 
-/** Must match the address js/icon.js builds. */
+/** Local address of the icon the browser has stored for a page. */
 function iconUrlFor(pageUrl) {
   return chrome.runtime.getURL("_favicon/") + `?pageUrl=${encodeURIComponent(pageUrl)}&size=32`;
 }
@@ -93,7 +93,8 @@ function forgetCopiedIcons() {
     .catch(() => {});
 }
 
-async function copyMissingIcons(markedUrls) {
+/** @param {Map<string, string>} fetched  Marked address to downloaded icon */
+async function copyMissingIcons(markedUrls, fetched) {
   let copied = null;
   try {
     copied = await readCopiedIcons();
@@ -102,12 +103,13 @@ async function copyMissingIcons(markedUrls) {
       if (!settings.enabled) break;
       if (copied.has(marked)) continue;
       const cleanUrl = fullyUnmark(marked);
-      if (await readIcon(cleanUrl) === noIcon) continue;
+      if (!fetched.has(marked) && await readIcon(cleanUrl) === noIcon) continue;
+      const iconUrl = fetched.get(marked) ?? iconUrlFor(cleanUrl);
 
       if (iconTabId === null) await openIconTab();
-      await chrome.storage.session.set({ [ICON_SOURCE_KEY]: cleanUrl });
+      await chrome.storage.session.set({ [ICON_SOURCE_KEY]: iconUrl });
       // Throws if the user closed the tab, which stops this batch.
-      const shown = waitForIconShown(iconUrlFor(cleanUrl));
+      const shown = waitForIconShown(iconUrl);
       await chrome.tabs.update(iconTabId, { url: marked });
       if (await shown) copied.add(marked);
     }
@@ -122,19 +124,14 @@ async function copyMissingIcons(markedUrls) {
 }
 
 /** Batches run one after another, so there is never more than one icon tab. */
-function restoreBookmarkIcons(markedUrls) {
+function restoreBookmarkIcons(markedUrls, fetched = new Map()) {
   if (markedUrls.length > 0) {
-    iconWork = iconWork.then(() => copyMissingIcons(markedUrls));
+    iconWork = iconWork.then(() => copyMissingIcons(markedUrls, fetched));
   }
   return iconWork;
 }
 
-/** Once per browser session: fix bookmarks that were marked earlier. */
-async function checkAllBookmarkIcons() {
-  if (!settings.enabled) return;
-  const stored = await chrome.storage.session.get(ICONS_CHECKED_KEY);
-  if (stored?.[ICONS_CHECKED_KEY]) return;
-
+async function listMarkedBookmarks() {
   const marked = [];
   const collect = (nodes) => {
     for (const node of nodes) {
@@ -143,7 +140,16 @@ async function checkAllBookmarkIcons() {
     }
   };
   collect(await chrome.bookmarks.getTree());
-  await restoreBookmarkIcons(marked);
+  return marked;
+}
+
+/** Once per browser session: fix bookmarks that were marked earlier. */
+async function checkAllBookmarkIcons() {
+  if (!settings.enabled) return;
+  const stored = await chrome.storage.session.get(ICONS_CHECKED_KEY);
+  if (stored?.[ICONS_CHECKED_KEY]) return;
+
+  await restoreBookmarkIcons(await listMarkedBookmarks());
   await chrome.storage.session.set({ [ICONS_CHECKED_KEY]: true });
 }
 
