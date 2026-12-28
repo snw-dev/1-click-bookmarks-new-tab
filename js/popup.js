@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Grey out settings when disabled
     settingsSection.classList.toggle("settings--disabled", !isEnabled);
-    iconsButton.hidden = !isEnabled;
+    iconsButton.parentElement.hidden = !isEnabled;
   }
 
   // ─── Event Handlers ──────────────────────────────────────────────────
