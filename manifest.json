@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "1-Click Bookmarks in New Tab",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Left-click a bookmark to open it in a new tab without losing your page. Pause it in the popup before removing it.",
   "permissions": [
     "bookmarks",
     "tabs",
     "storage",
+    "favicon",
     "declarativeNetRequest",
     "webNavigation"
   ],
@@ -27,7 +28,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["cancel.html"],
+      "resources": ["cancel.html", "icon.html"],
       "matches": ["<all_urls>"]
     }
   ],
