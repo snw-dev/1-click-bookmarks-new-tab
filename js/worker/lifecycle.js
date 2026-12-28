@@ -30,6 +30,7 @@ async function disableExtension() {
   });
 
   handledTabs.clear();
+  forgetCopiedIcons();
 }
 
 /**
