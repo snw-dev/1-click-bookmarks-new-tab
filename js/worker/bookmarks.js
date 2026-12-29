@@ -235,7 +235,7 @@ function bookmarkPageIsActive(node, entry, activeTabs) {
   });
 }
 
-async function markBookmarkNow(id, entry, activeTabs, newlyMarked) {
+async function markBookmarkNow(id, entry, activeTabs) {
   try {
     const [node] = await chrome.bookmarks.get(id);
     if (!settings.enabled || pendingBookmarkMarks.get(id) !== entry) return;
@@ -254,7 +254,6 @@ async function markBookmarkNow(id, entry, activeTabs, newlyMarked) {
     bookmarkMarkWrites.set(id, marked);
     try {
       await chrome.bookmarks.update(id, { url: marked });
-      newlyMarked.push(marked);
     } finally {
       bookmarkMarkWrites.delete(id);
     }
@@ -286,13 +285,11 @@ function processPendingBookmarkMarks() {
       console.warn("[Bookmarks→NewTab] Could not check active bookmark pages:", err);
       return;
     }
-    const newlyMarked = [];
     for (const [id, entry] of due) {
       if (pendingBookmarkMarks.get(id) === entry && settings.enabled) {
-        await markBookmarkNow(id, entry, activeTabs, newlyMarked);
+        await markBookmarkNow(id, entry, activeTabs);
       }
     }
-    restoreBookmarkIcons(newlyMarked);
   })().finally(() => {
     processingBookmarkMarks = null;
     persistPendingMarks();
