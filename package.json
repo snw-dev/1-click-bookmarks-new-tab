@@ -1,6 +1,6 @@
 {
   "name": "open-bookmarks-newtab",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Chrome extension: opens clicked bookmarks in a new tab using a query marker instead of @username",
   "engines": {
