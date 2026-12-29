@@ -6,7 +6,10 @@
  * the final page's icon for the address it came from. So one background tab
  * loads each marked address, a tab-only rule redirects it to icon.html, and
  * that page shows the icon already stored for the clean address.
- * No website is contacted here (icon-fetch.js does, on request). The tab only opens when an icon needs copying.
+ * No website is contacted here (icon-fetch.js does, on request).
+ *
+ * Never start this from browser startup, marking or sync. It runs only when the
+ * user clicks "Get missing icons" or opens a bookmark whose icon is not copied.
  *
  * Icon lookups fall back to any page on the same host, so a lookup of the
  * marked address cannot tell whether its own icon is stored. Finished
@@ -14,7 +17,6 @@
  */
 const ICON_RULE_ID = 1;
 const ICON_SOURCE_KEY = "iconSourceUrl";
-const ICONS_CHECKED_KEY = "bookmarkIconsChecked";
 const NO_ICON_URL = "https://no-icon.invalid/";
 const ICONS_COPIED_KEY = "copiedBookmarkIcons";
 const ICON_TIMEOUT_MS = 3000;
@@ -141,16 +143,6 @@ async function listMarkedBookmarks() {
   };
   collect(await chrome.bookmarks.getTree());
   return marked;
-}
-
-/** Once per browser session: fix bookmarks that were marked earlier. */
-async function checkAllBookmarkIcons() {
-  if (!settings.enabled) return;
-  const stored = await chrome.storage.session.get(ICONS_CHECKED_KEY);
-  if (stored?.[ICONS_CHECKED_KEY]) return;
-
-  await restoreBookmarkIcons(await listMarkedBookmarks());
-  await chrome.storage.session.set({ [ICONS_CHECKED_KEY]: true });
 }
 
 /** A bookmark never visited before gets its icon after its first click. */

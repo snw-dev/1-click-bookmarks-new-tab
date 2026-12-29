@@ -237,10 +237,6 @@ async function init() {
     await restoreLeftoversWhilePaused();
     await reconcileRuleset();
   });
-
-  await checkAllBookmarkIcons().catch((err) => {
-    console.warn("[Bookmarks→NewTab] Could not check bookmark icons:", err);
-  });
 }
 
 // Explains how to clean up bookmarks if the extension is removed without pausing.

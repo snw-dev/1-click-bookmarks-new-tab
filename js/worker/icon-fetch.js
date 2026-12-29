@@ -106,7 +106,7 @@ async function runIconFetch() {
       if (icon) for (const url of urls) found.set(url, icon);
       iconFetch.done++;
       // Any extension call keeps the worker alive through a long list.
-      await chrome.storage.session.get(ICONS_CHECKED_KEY);
+      await chrome.storage.session.get(ICON_SOURCE_KEY);
     }
   }));
 
