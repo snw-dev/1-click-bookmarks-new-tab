@@ -8,8 +8,8 @@
  * that page shows the icon already stored for the clean address.
  * No website is contacted here (icon-fetch.js does, on request).
  *
- * Never start this from browser startup, marking or sync. It runs only when the
- * user clicks "Get missing icons" or opens a bookmark whose icon is not copied.
+ * Never start this from browser startup, marking, sync or opening a bookmark.
+ * It runs only when the user clicks "Get missing icons".
  *
  * Icon lookups fall back to any page on the same host, so a lookup of the
  * marked address cannot tell whether its own icon is stored. Finished
@@ -24,9 +24,6 @@ const ICON_TIMEOUT_MS = 3000;
 /** The tab doing the copying. navigation.js must not treat it as a click. */
 let iconTabId = null;
 let iconWork = Promise.resolve();
-
-/** Tabs opened from a bookmark, until their site icon arrives. */
-const iconWatch = new Map();
 
 /** Local address of the icon the browser has stored for a page. */
 function iconUrlFor(pageUrl) {
@@ -144,20 +141,3 @@ async function listMarkedBookmarks() {
   collect(await chrome.bookmarks.getTree());
   return marked;
 }
-
-/** A bookmark never visited before gets its icon after its first click. */
-function watchForIcon(tabId, markedUrl) {
-  if (tabId !== undefined) iconWatch.set(tabId, markedUrl);
-}
-
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (!changeInfo.favIconUrl || !iconWatch.has(tabId)) return;
-  const marked = iconWatch.get(tabId);
-  iconWatch.delete(tabId);
-  // Give the browser a moment to store the icon it just loaded.
-  setTimeout(() => restoreBookmarkIcons([marked]), 1000);
-});
-
-chrome.tabs.onRemoved.addListener((tabId) => {
-  iconWatch.delete(tabId);
-});

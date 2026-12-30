@@ -19,7 +19,6 @@ async function openInNewTab(cleanUrl, sourceTabId, handoff) {
 
     if (!settings.enabled || isReusableBlankTab(sourceTab, handoff.markedUrl)) {
       handoff.reused = true;
-      watchForIcon(sourceTabId, handoff.markedUrl);
       await chrome.tabs.update(sourceTabId, { url: cleanUrl });
       return true;
     }
@@ -32,8 +31,7 @@ async function openInNewTab(cleanUrl, sourceTabId, handoff) {
     if (settings.position === "right") {
       createOptions.index = sourceTab.index + 1;
     }
-    const tab = await chrome.tabs.create(createOptions);
-    watchForIcon(tab?.id, handoff.markedUrl);
+    await chrome.tabs.create(createOptions);
     return true;
   } catch (err) {
     // Do not guess another active tab, close the source, or retry into duplicates.
