@@ -5,8 +5,25 @@
  */
 const handledTabs = new Map();
 const HANDOFF_TTL_MS = 10000;
+const INTERCEPT_WAIT_MS = 20;
 
 // ─── Navigation Handoff ──────────────────────────────────────────────────────
+
+/**
+ * The redirect rule cannot stop pages served by a site's service worker or
+ * Chrome Web Store pages, so the source tab would load the bookmark too and
+ * reload when sent back. Replacing that navigation with the local 204 page
+ * before it commits leaves the source page untouched. The short wait lets the
+ * rule act first, so ordinary sites never get a second navigation (which could
+ * repeat a "Leave site?" prompt).
+ */
+function stopSourceNavigation(sourceTabId, handoff) {
+  setTimeout(() => {
+    if (handoff.aborted || handoff.committed ||
+        handledTabs.get(sourceTabId) !== handoff) return;
+    handoff.stopping = chrome.tabs.update(sourceTabId, { url: CANCEL_URL }).catch(() => {});
+  }, INTERCEPT_WAIT_MS);
+}
 
 /**
  * Open exactly one destination, preserving native background-tab behavior.
@@ -31,6 +48,7 @@ async function openInNewTab(cleanUrl, sourceTabId, handoff) {
     if (settings.position === "right") {
       createOptions.index = sourceTab.index + 1;
     }
+    stopSourceNavigation(sourceTabId, handoff);
     await chrome.tabs.create(createOptions);
     return true;
   } catch (err) {
@@ -42,6 +60,7 @@ async function openInNewTab(cleanUrl, sourceTabId, handoff) {
 
 chrome.webNavigation.onBeforeNavigate.addListener((details) => {
   if (details.frameId !== 0 || details.tabId === iconTabId) return;
+  if (details.url === CANCEL_URL) return; // Our own stopSourceNavigation.
 
   // A later user navigation supersedes the old handoff, even when unmarked.
   // Server redirects continue the navigation without a new onBeforeNavigate.
@@ -55,8 +74,10 @@ chrome.webNavigation.onBeforeNavigate.addListener((details) => {
     cleanUrl,
     reused: false,
     aborted: false,
+    committed: false,
     settled: false,
     opening: null,
+    stopping: null,
   };
   handledTabs.set(details.tabId, handoff);
   setTimeout(() => {
@@ -81,7 +102,7 @@ chrome.webNavigation.onBeforeNavigate.addListener((details) => {
 chrome.webNavigation.onErrorOccurred.addListener((details) => {
   if (details.frameId !== 0) return;
   const handoff = handledTabs.get(details.tabId);
-  if (!handoff || (details.url !== handoff.markedUrl &&
+  if (!handoff || handoff.committed || (details.url !== handoff.markedUrl &&
       details.url !== CANCEL_URL)) return;
 
   // ERR_ABORTED is expected for 204. Do not cancel the destination opening:
@@ -105,9 +126,11 @@ chrome.webNavigation.onCommitted.addListener(async (details) => {
     return;
   }
 
-  // 204 normally never commits. This is only a compatibility fallback when
-  // DNR is bypassed for some reason.
+  // Only reached when neither the rule nor stopSourceNavigation was in time,
+  // such as a service worker answering instantly from its cache.
+  handoff.committed = true;
   const opened = await handoff.opening;
+  await handoff.stopping;
   if (handledTabs.get(details.tabId) !== handoff) return;
   handledTabs.delete(details.tabId);
   if (!opened || handoff.reused || handoff.aborted) return;
